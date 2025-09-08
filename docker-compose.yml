@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # Service principal de l'application Next.js
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3000"  # Port 3001 sur l'hôte, port 3000 dans le conteneur
+    environment:
+      - NODE_ENV=production
+      - NEXT_TELEMETRY_DISABLED=1
+    volumes:
+      # Montage du dossier public pour les assets statiques
+      - ./public:/app/public:ro
+    restart: unless-stopped
+    container_name: sterenova-studio-frontend
+    networks:
+      - sterenova-network
+
+  # Service de développement (optionnel)
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3002:3001"  # Port de développement
+    environment:
+      - NODE_ENV=development
+      - NEXT_TELEMETRY_DISABLED=1
+    volumes:
+      # Montage du code source pour le hot reload
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    restart: unless-stopped
+    container_name: sterenova-studio-dev
+    networks:
+      - sterenova-network
+    profiles:
+      - dev  # Service activé seulement avec --profile dev
+
+networks:
+  sterenova-network:
+    driver: bridge
+
+# Volumes pour la persistance des données (si nécessaire)
+volumes:
+  node_modules:
+  next_cache:

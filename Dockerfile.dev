@@ -1,0 +1,27 @@
+# Dockerfile pour le développement Next.js
+FROM node:18-alpine
+
+# Installer les dépendances système nécessaires
+RUN apk add --no-cache libc6-compat
+
+# Définir le répertoire de travail
+WORKDIR /app
+
+# Copier les fichiers de dépendances
+COPY package.json package-lock.json* ./
+
+# Installer toutes les dépendances (dev + prod)
+RUN npm ci
+
+# Copier le reste du code source
+COPY . .
+
+# Exposer le port de développement
+EXPOSE 3001
+
+# Variables d'environnement pour le développement
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Commande pour démarrer le serveur de développement
+CMD ["npm", "run", "dev"]
